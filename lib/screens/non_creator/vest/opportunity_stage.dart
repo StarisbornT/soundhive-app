@@ -10,8 +10,9 @@ import 'package:soundhive2/utils/utils.dart';
 ///   - funding target / progress -> artistDetails.fundingTarget,
 ///     .totalRaised, .fundingProgressPercentage (backend-computed)
 ///   - minimum investment         -> investment.minimumAmount
-///   - investor / artist return    -> revenueSplitInvestor / revenueSplitArtist,
+///   - investor / artist SHARE     -> revenueSplitInvestor / revenueSplitArtist,
 ///     labelled "(In Perpetuity after Payback)" when returnTimeline says so
+///   - investor return             -> artistDetails.investorReturn ("Not applicable" when null)
 ///   - payback period              -> artistDetails.paybackPeriodMonths
 ///   - forecasting                 -> targetRoiMin / targetRoiMax ("500%")
 ///   - risk rating                  -> artistDetails.riskLevel (LOW/MEDIUM/HIGH),
@@ -64,18 +65,23 @@ class OpportunityStage extends ConsumerWidget {
               ),
             ],
           ),
-          if (artistDetails?.hasPaybackPeriod ?? false) ...[
+          if (artistDetails != null) ...[
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                   child: _metricTile(
-                    label: 'Payback Period',
-                    value: artistDetails!.paybackLabel,
+                    label: 'Investor Return',
+                    value: artistDetails.investorReturnLabel,
+                    muted: !artistDetails.hasInvestorReturn,
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(child: SizedBox.shrink()),
+                Expanded(
+                  child: artistDetails.hasPaybackPeriod
+                      ? _metricTile(label: 'Payback Period', value: artistDetails.paybackLabel)
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ],
@@ -164,18 +170,14 @@ class OpportunityStage extends ConsumerWidget {
         children: [
           Expanded(
             child: _splitMetric(
-              'Investor Return',
-              '${artistDetails.revenueSplitInvestor.toStringAsFixed(0)}%',
-              note: artistDetails.isPerpetual
-                  ? (artistDetails.hasPaybackPeriod
-                      ? '(In Perpetuity after Payback)'
-                      : '(In Perpetuity)')
-                  : null,
+              'Investor Share',
+              artistDetails.investorShareLabel,
+              note: artistDetails.shareTimelineNote,
             ),
           ),
           Container(width: 1, height: 36, color: Colors.white10),
           Expanded(
-            child: _splitMetric('Artist Return', '${artistDetails.revenueSplitArtist.toStringAsFixed(0)}%'),
+            child: _splitMetric('Artist Share', artistDetails.artistShareLabel),
           ),
         ],
       ),
@@ -259,7 +261,7 @@ class OpportunityStage extends ConsumerWidget {
     );
   }
 
-  Widget _metricTile({required String label, required String value}) {
+  Widget _metricTile({required String label, required String value, bool muted = false}) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -273,7 +275,11 @@ class OpportunityStage extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: muted ? Colors.white54 : Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -281,4 +287,4 @@ class OpportunityStage extends ConsumerWidget {
       ),
     );
   }
-}
+}

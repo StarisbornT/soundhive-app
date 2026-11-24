@@ -631,7 +631,7 @@ class _SoundHiveVestScreenState extends ConsumerState<SoundHiveVestScreen>
                     const SizedBox(height: 2),
                     Text(
                       isArtist && artistDetails != null
-                          ? 'Return: ${artistDetails.revenueSplitInvestor.toStringAsFixed(0)}%'
+                          ? 'Investor share: ${artistDetails.investorShareLabel}'
                               '${artistDetails.isPerpetual ? ' in perpetuity' : ''}'
                               '${artistDetails.hasPaybackPeriod ? ' • Payback ${artistDetails.paybackPeriodMonths} mos' : ''}'
                           : 'ROI: ${investment.roi}% • ${investment.duration} mos',
@@ -961,4 +961,4 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_SliverTabBarDelegate oldDelegate) {
     return false;
   }
-}
+}

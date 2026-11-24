@@ -63,10 +63,10 @@ class _VestDetailsScreenState extends ConsumerState<VestDetailsScreen> {
     return amount + amount * (roiPercent / 100) * (months / 12);
   }
 
-  /// "Investor Return: 10% (In Perpetuity)" style label for artist vests.
-  String _investorReturnText(ArtistDetails details) {
-    final pct = '${details.revenueSplitInvestor.toStringAsFixed(0)}%';
-    return details.isPerpetual ? '$pct (In Perpetuity)' : pct;
+  /// "Investor Share: 10% (In Perpetuity)" — the investor's share of revenue.
+  String _investorShareText(ArtistDetails details) {
+    final note = details.shareTimelineNote;
+    return note == null ? details.investorShareLabel : '${details.investorShareLabel} $note';
   }
 
   @override
@@ -218,7 +218,8 @@ class _VestDetailsScreenState extends ConsumerState<VestDetailsScreen> {
         const SizedBox(height: 8),
         Text(
           isArtist && artistDetails != null
-              ? 'Investor Return: ${_investorReturnText(artistDetails)}'
+              ? 'Investor Share: ${_investorShareText(artistDetails)}'
+                  '${artistDetails.hasInvestorReturn ? ' • Return: ${artistDetails.investorReturnLabel}' : ''}'
                   '${artistDetails.hasPaybackPeriod ? ' • Payback: ${artistDetails.paybackLabel}' : ''}'
               : 'ROI: ${widget.investment.roi}% in ${widget.investment.duration} months',
           style: const TextStyle(color: Colors.white70, fontSize: 14),
@@ -320,17 +321,20 @@ class _VestDetailsScreenState extends ConsumerState<VestDetailsScreen> {
               children: [
                 Expanded(
                   child: _buildSplitMetrics(
-                    'Investor Return',
-                    '${artistDetails.revenueSplitInvestor.toStringAsFixed(0)}%',
-                    note: artistDetails.isPerpetual ? '(In Perpetuity)' : null,
+                    'Investor Share',
+                    artistDetails.investorShareLabel,
+                    note: artistDetails.shareTimelineNote,
                   ),
+                ),
+                Expanded(
+                  child: _buildSplitMetrics('Investor Return', artistDetails.investorReturnLabel),
                 ),
                 if (artistDetails.hasPaybackPeriod)
                   Expanded(
                     child: _buildSplitMetrics('Payback Period', artistDetails.paybackLabel),
                   ),
                 Expanded(
-                  child: _buildSplitMetrics('Artist Return', '${artistDetails.revenueSplitArtist.toStringAsFixed(0)}%'),
+                  child: _buildSplitMetrics('Artist Share', artistDetails.artistShareLabel),
                 ),
               ],
             ),
@@ -524,7 +528,8 @@ class _VestDetailsScreenState extends ConsumerState<VestDetailsScreen> {
                   confirmRow('Payback Period', widget.investment.artistDetails!.paybackLabel),
                 confirmRow('Payback Date', _calculateMaturityDate()),
                 confirmRow('Capital Recovered', Utils.formatNaira(_calculateExpectedRepaymentValue(_investmentAmount!))),
-                confirmRow('Investor Return', _investorReturnText(widget.investment.artistDetails!)),
+                confirmRow('Investor Share', _investorShareText(widget.investment.artistDetails!)),
+                confirmRow('Investor Return', widget.investment.artistDetails!.investorReturnLabel),
               ] else ...[
                 confirmRow('Maturity Date', _calculateMaturityDate()),
                 confirmRow('Interest Rate', '${widget.investment.roi}%'),
@@ -615,4 +620,4 @@ class _VestDetailsScreenState extends ConsumerState<VestDetailsScreen> {
       showCustomAlert(context: context, isSuccess: false, title: 'Error', message: errorMessage);
     }
   }
-}
+}

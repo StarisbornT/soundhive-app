@@ -134,10 +134,11 @@ class _VestDetailsScreenState extends ConsumerState<ActiveVestDetailsScreen> wit
                   if (artistDetails.hasPaybackPeriod)
                     _buildInfoCard("Payback Period", artistDetails.paybackLabel),
                   _buildInfoCard(
-                    "Investor Return",
-                    "${artistDetails.revenueSplitInvestor.toStringAsFixed(0)}%"
+                    "Investor Share",
+                    "${artistDetails.investorShareLabel}"
                         "${artistDetails.isPerpetual ? ' (In Perpetuity)' : ''}",
                   ),
+                  _buildInfoCard("Investor Return", artistDetails.investorReturnLabel),
                   _buildInfoCard("Capital Recovered", Utils.formatNaira(investment.expectedRepayment)),
                   _buildInfoCard("Project Stage", artistDetails.projectStage, valueColor: Colors.purpleAccent),
                 ] else ...[
@@ -364,4 +365,4 @@ class _VestChart extends StatelessWidget {
       ],
     );
   }
-}
+}

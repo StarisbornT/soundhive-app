@@ -174,7 +174,8 @@ class ArtistDetails {
   final double targetRoiMin;
   final double targetRoiMax;
   final double revenueSplitArtist;
-  final double revenueSplitInvestor;
+  final double revenueSplitInvestor; // investor's SHARE of revenue ("Investor Share 10%")
+  final double? investorReturn;      // separate return %, null = not applicable
   final String riskLevel; // LOW / MEDIUM / HIGH — artist-vest specific
   final List<String> revenueStreamTags;
   /// Months until the investor's capital is fully recovered (e.g. 12).
@@ -198,6 +199,7 @@ class ArtistDetails {
     required this.targetRoiMax,
     required this.revenueSplitArtist,
     required this.revenueSplitInvestor,
+    this.investorReturn,
     required this.riskLevel,
     required this.revenueStreamTags,
     this.paybackPeriodMonths,
@@ -221,6 +223,26 @@ class ArtistDetails {
 
   bool get isPerpetual =>
       (returnTimeline ?? '').toLowerCase().contains('perpetu');
+
+  static String _pct(double v) =>
+      '${v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1)}%';
+
+  /// "10%" — the investor's share of the project's revenue.
+  String get investorShareLabel => _pct(revenueSplitInvestor);
+
+  /// "90%" — the artist's share of the project's revenue.
+  String get artistShareLabel => _pct(revenueSplitArtist);
+
+  bool get hasInvestorReturn => investorReturn != null;
+
+  /// "15%" or "Not applicable".
+  String get investorReturnLabel =>
+      investorReturn == null ? 'Not applicable' : _pct(investorReturn!);
+
+  /// "(In Perpetuity after Payback)" / "(In Perpetuity)" / null
+  String? get shareTimelineNote => isPerpetual
+      ? (hasPaybackPeriod ? '(In Perpetuity after Payback)' : '(In Perpetuity)')
+      : null;
 
   /// "12 Months" / "1 Month"
   String get paybackLabel {
@@ -253,6 +275,9 @@ class ArtistDetails {
       targetRoiMax: asDouble(map['target_roi_max']),
       revenueSplitArtist: asDouble(map['revenue_split_artist']),
       revenueSplitInvestor: asDouble(map['revenue_split_investor']),
+      investorReturn: map['investor_return'] == null || '${map['investor_return']}'.trim().isEmpty
+          ? null
+          : asDouble(map['investor_return']),
       riskLevel: asString(map['risk_level'], 'HIGH'),
       revenueStreamTags: asStringList(map['revenue_stream_tags']),
       paybackPeriodMonths: asIntOrNull(map['payback_period_months']),
@@ -343,4 +368,4 @@ class Link {
       active: asBool(map['active']),
     );
   }
-}
+}
